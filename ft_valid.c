@@ -6,7 +6,7 @@
 /*   By: andrecosta <andrecosta@student.42.fr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/24 06:31:54 by andrecosta        #+#    #+#             */
-/*   Updated: 2025/08/24 19:25:19 by andrecosta       ###   ########.fr       */
+/*   Updated: 2025/10/04 13:00:25 by andrecosta       ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,8 +14,8 @@
 #include<unistd.h>
 #include<stdio.h>
 
-// %c
-int ft_putchar_printf(int c)
+// %c: 1 caractere
+int ft_putchar(int c)
 {
     char ch;
 
@@ -24,8 +24,8 @@ int ft_putchar_printf(int c)
     return (1);
 }
 
-// %s
-int ft_putstr_printf(char *c)
+// %s: string
+int ft_putstr(char *c)
 {
     int i;
 
@@ -33,6 +33,8 @@ int ft_putstr_printf(char *c)
     if(!c)
     {
         write(1, "(null)", 6);
+		i = 6;
+		return i;
     }
     while(c[i] != '\0')
     {
@@ -42,48 +44,7 @@ int ft_putstr_printf(char *c)
     return i;
 }
 
-// %x
-int ft_hex_min(unsigned int h)
-{
-    char *base;
-    int count;
-    char a;
-
-    count = 0;
-    base = "0123456789abcdef";
-    if (h == 0)
-    {
-        write(1, "0", 1);
-        return 1;
-    }
-    if (h >= 16)
-	{
-		count += ft_hex_min(h / 16);
-	}
-    a = base[h % 16];
-    write(1, &a, 1);
-    count++;
-    return (count);
-}
-
-// %u
-int ft_usigned_decimal(unsigned int n)
-{
-    int count;
-    char result;
-
-    count = 0;
-    if (n >= 10)
-    {
-        count += ft_usigned_decimal(n / 10); 
-    }
-    result = (n % 10) + '0';
-    write(1, &result, 1);
-    count++;
-    return (count);
-}
-
-// %d
+// %d decimal base 10
 int ft_decimal_bdez(int n)
 {
     int count;
@@ -92,8 +53,9 @@ int ft_decimal_bdez(int n)
     count = 0;
     if(n == -2147483648)
     {
-        write(1, "-2147483648", 12);
-        return (11);
+        write(1, "-2147483648", 11);
+        count = 11;
+        return (count);
     }
     if (n < 0)
     {
@@ -111,9 +73,85 @@ int ft_decimal_bdez(int n)
     return (count);
 }
 
+// i: inteiro base 10
+int ft_int_bdez(int n)
+{
+    return(ft_decimal_bdez(n));
+}
 
+// %u: base 10 - sem sinal
+int ft_usigned_decimal(unsigned int n)
+{
+    int count;
+    char result;
+
+    count = 0;
+    if (n >= 10)
+    {
+        count += ft_usigned_decimal(n / 10); 
+    }
+    result = (n % 10) + '0';
+    write(1, &result, 1);
+    count++;
+    return (count);
+}
+
+// %x e %X num base 16
+int ft_hex(unsigned int n, char format)
+{
+    char *base;
+    int count;
+    
+	count = 0;
+	if (format == 'x')
+	{
+		base = "0123456789abcdef";
+	}
+	else
+	{
+		base = "0123456789ABCDEF";
+	}
+	if (n >= 16)
+	{
+		count += ft_hex(n / 16, format);
+	}
+	count += ft_putchar(base[n % 16]);
+	return (count);
+	
+
+}
+
+// %p - endereço dos pont com prefixo 0x
+int ft_hex_long(unsigned long n)
+{
+	int count;
+	char *base;
+
+	base = "0123456789abcdef";
+	count = 0;
+	if (n >= 16)
+	{
+		count += ft_hex_long(n / 16);
+	}
+	count += ft_putchar(base[n % 16]);
+	return(count);
+}
+
+int ft_putptr(void *ptr)
+{
+	int count;
+
+	count = 0;
+	if (!ptr)
+	{
+		return (ft_putstr("(nill)"));;
+	}
+	count += ft_putstr("0x");
+	count += ft_hex_long((unsigned long)ptr);
+	return (count);
+}
 
 int main()
 {
-ft_usigned_decimal(12);
+	ft_putptr("32");
 }
